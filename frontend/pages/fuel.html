@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novo Lançamento — Fuel Analytics PRO</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Karla:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/layout.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+</head>
+
+<body>
+  <div class="mobile-header">
+    <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+    <div class="sidebar-brand-icon" style="width:32px;height:32px;font-size:14px;border-radius:8px;"><i
+        class="fas fa-gas-pump" style="color:white"></i></div>
+    <h2 style="font-family:'Outfit',sans-serif;">Fuel Analytics</h2>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-toggle-btn" onclick="toggleSidebarCompact()">
+      <i class="fas fa-chevron-left"></i>
+    </div>
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon"><i class="fas fa-gas-pump" style="color:white"></i></div>
+      <h2>Fuel Analytics</h2>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section">Principal</div>
+      <a class="nav-link" href="dashboard.html"><i class="fas fa-gauge-high"></i><span>Painel Geral</span></a>
+      <a class="nav-link active" href="fuel.html"><i class="fas fa-gas-pump"></i><span>Novo Lançamento</span></a>
+      <a class="nav-link" href="analysis.html"><i class="fas fa-chart-area"></i><span>Análise de Consumo</span></a>
+      <div class="nav-section">Auditoria</div>
+      <a class="nav-link" href="investigation.html"><i class="fas fa-user-secret"></i><span>Investigação</span></a>
+      <a class="nav-link" href="reports.html"><i class="fas fa-file-export"></i><span>Relatórios</span></a>
+      <a class="nav-link" href="ai.html"><i class="fas fa-robot"></i><span>Análise IA</span></a>
+      <div class="nav-section">Gestão</div>
+      <a class="nav-link" href="ceo.html"><i class="fas fa-briefcase"></i><span>Dashboard CEO</span></a>
+      <div id="admin-section-sidebar" style="display:none">
+        <div class="nav-section">Administração</div>
+        <a class="nav-link" href="admin.html"><i class="fas fa-shield-halved"></i><span>Administração</span></a>
+        <a class="nav-link" href="vehicles-admin.html"><i class="fas fa-truck"></i><span>Gerir Viaturas</span></a>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-user-toggle" onclick="toggleUserMenu()">
+        <div id="user-info">
+          <i class="fas fa-user-circle"></i>
+          <span id="user-name-display"></span><br>
+          <small id="user-perfil-display"></small>
+        </div>
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="sidebar-user-menu collapsed" id="sidebarUserMenu">
+        <button class="sidebar-btn" onclick="bloquearEcra('manual')"><i class="fas fa-lock"></i>Bloquear Ecrã</button>
+        <button class="sidebar-btn" onclick="toggleTheme()"><i class="fas fa-circle-half-stroke"></i>Alternar
+          Tema</button>
+        <button class="sidebar-btn danger" onclick="logout()"><i class="fas fa-sign-out-alt"></i>Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="page-header">
+      <div>
+        <div class="page-eyebrow">Lançamentos</div>
+        <h1 class="page-title">Novo Lançamento</h1>
+        <p class="page-desc">Registe o abastecimento de combustível</p>
+      </div>
+      <div class="page-period-pill"><i class="fas fa-gas-pump"></i> Combustível</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="fas fa-gas-pump"></i>Dados do Abastecimento</div>
+      <div class="form-grid" style="margin-top:16px">
+        <div>
+          <label>Data</label>
+          <input type="date" id="f-data">
+        </div>
+        <div>
+          <label>Hora do Abastecimento</label>
+          <input type="time" id="f-hora" placeholder="Ex: 08:30">
+        </div>
+        <div>
+          <label>Viatura</label>
+          <input list="frota-list" id="f-placa" placeholder="Ex: LD-74-63-IC" oninput="onPlacaChange()">
+          <datalist id="frota-list"></datalist>
+          <div class="input-help" id="placa-help"></div>
+          <div id="ultimo-km-banner"
+            style="display:none;margin-top:6px;padding:10px 14px;background:var(--accent-light);border:1px solid rgba(234,88,12,.2);border-radius:var(--radius-sm);font-size:12px;color:var(--accent);">
+            <i class="fas fa-clock-rotate-left"></i> Último registo: <b id="ultimo-km-val">--</b> km &nbsp;|&nbsp; <span
+              id="ultimo-km-data" style="opacity:.7"></span>
+          </div>
+        </div>
+        <div>
+          <label>Marca</label>
+          <input type="text" id="f-marca" placeholder="Ex: MAN, VOLVO..." style="text-transform:uppercase">
+        </div>
+        <div>
+          <label>Motorista</label>
+          <input list="equipa-list" id="f-moto" placeholder="Nome do motorista">
+          <datalist id="equipa-list"></datalist>
+        </div>
+        <div>
+          <label>Destino</label>
+          <input list="rotas-list" id="f-destino" placeholder="Ex: Chibia, Namibe...">
+          <datalist id="rotas-list"></datalist>
+        </div>
+        <div>
+          <label>Km Atual</label>
+          <input type="number" id="f-km" placeholder="0" oninput="calcPreco()">
+          <div class="input-help" id="km-help"></div>
+        </div>
+        <div>
+          <label>Litros</label>
+          <input type="number" id="f-litros" placeholder="0" oninput="calcPreco()">
+        </div>
+        <div>
+          <label>Total AOA</label>
+          <input type="number" id="f-valor" readonly style="background:var(--bg-card-alt);cursor:default">
+        </div>
+        <div style="align-self:end">
+          <button class="btn btn-primary" onclick="salvar()" style="width:100%;height:48px" id="btnSalvar">
+            <i class="fas fa-save"></i> Salvar Registo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"
+        style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+        <div class="card-title" style="margin-bottom:0;"><i class="fas fa-clock-rotate-left"></i>Histórico de Registos
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex:1; justify-content:flex-end; min-width:300px;">
+          <div class="search-box" style="position:relative; flex:1; max-width:320px;">
+            <i class="fas fa-search"
+              style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text-muted); font-size:13px;"></i>
+            <input type="text" id="busca-geral" placeholder="Filtrar placa ou motorista..."
+              oninput="debounce(loadHistorico,300)()"
+              style="width:100%; padding:10px 14px 10px 36px; font-size:13px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-input);">
+          </div>
+          <button class="btn btn-success btn-sm" onclick="exportarCSV()" title="Exportar Excel"
+            style="height:38px; width:38px; padding:0; display:flex; align-items:center; justify-content:center;">
+            <i class="fas fa-file-excel" style="font-size:16px;"></i>
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll" id="historico-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th style="text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">Data
+                </th>
+                <th style="text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">Hora
+                </th>
+                <th style="text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">
+                  Viatura</th>
+                <th style="text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">Marca
+                </th>
+                <th style="text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">
+                  Motorista</th>
+                <th style="text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">
+                  Destino</th>
+                <th style="text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">Km
+                </th>
+                <th style="text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">
+                  L/100km</th>
+                <th style="text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">
+                  Investimento</th>
+                <th style="text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">
+                  Status</th>
+                <th id="acoes-header"
+                  style="display:none; text-transform:uppercase; font-size:11px; letter-spacing:1px; color:var(--text-muted);">
+                  Ações</th>
+              </tr>
+            </thead>
+            <tbody id="corpoGeral"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="progress-bar" style="margin-top:8px">
+        <div class="progress-fill" id="historico-progress" style="width:0%"></div>
+      </div>
+      <div id="historico-paginacao"></div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal-overlay" style="display:none">
+    <div class="modal-box" style="max-width:500px">
+      <div class="card-title" style="margin-bottom:16px"><i class="fas fa-edit"></i> Editar Registo</div>
+      <input type="hidden" id="edit-id">
+      <div style="margin-bottom:14px"><label>Data</label><input type="date" id="edit-data"></div>
+      <div style="margin-bottom:14px"><label>Hora</label><input type="time" id="edit-hora"></div>
+      <div style="margin-bottom:14px"><label>Km</label><input type="number" id="edit-km"></div>
+      <div style="margin-bottom:14px"><label>Litros</label><input type="number" id="edit-litros"
+          oninput="calcEditPreco()"></div>
+      <div style="margin-bottom:14px"><label>Valor (AOA)</label><input type="number" id="edit-valor" readonly
+          style="background:var(--bg-card-alt)"></div>
+      <div style="margin-bottom:14px"><label>Destino</label><input type="text" id="edit-destino" list="rotas-list">
+      </div>
+      <div style="margin-bottom:14px"><label>Motivo da Correção</label><textarea id="edit-motivo" rows="3"
+          style="resize:vertical" placeholder="Descreva o motivo..."></textarea></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeEditModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="salvarEdicao()">Salvar Alterações</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Modal -->
+  <div id="deleteModal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <div class="card-title" style="margin-bottom:16px;color:var(--danger)"><i class="fas fa-exclamation-triangle"></i>
+        Confirmar Exclusão</div>
+      <p>Tem a certeza que deseja excluir este registo? Ficará na lixeira por 48h.</p>
+      <input type="hidden" id="delete-id">
+      <div class="modal-actions">
+        <button class="btn btn-ghost"
+          onclick="document.getElementById('deleteModal').style.display='none'">Cancelar</button>
+        <button class="btn btn-danger-outline" onclick="confirmarExclusao()">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="lockModal" class="modal-overlay" style="display:none;z-index:99999">
+    <div class="modal-box" style="max-width:380px;text-align:center">
+      <div
+        style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#ea580c,#f97316);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px">
+        <i class="fas fa-lock" style="color:white"></i></div>
+      <h3 style="margin-bottom:6px">Ecrã Bloqueado</h3>
+      <p id="lock-motivo" style="font-size:13px;color:var(--text-muted);margin-bottom:4px"></p>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:20px"><i class="fas fa-user-circle"
+          style="color:var(--accent)"></i> <span id="lock-utilizador" style="font-weight:700;margin-left:6px"></span>
+      </p>
+      <label style="display:block;text-align:left;margin-bottom:6px">Introduza a sua senha</label>
+      <input type="password" id="lock-senha" placeholder="••••••••" onkeydown="if(event.key==='Enter')desbloquearEcra()"
+        style="text-align:center;letter-spacing:4px;margin-bottom:8px">
+      <div id="lock-erro" style="color:var(--danger);font-size:12px;margin-bottom:14px;min-height:16px"></div>
+      <button class="btn btn-primary" onclick="desbloquearEcra()" style="width:100%;height:48px;margin-bottom:8px"><i
+          class="fas fa-unlock"></i> Desbloquear</button>
+      <button class="btn btn-ghost" onclick="sairDoLock()" style="width:100%;font-size:13px"><i
+          class="fas fa-sign-out-alt"></i> Terminar sessão</button>
+    </div>
+  </div>
+  <div id="toast-container"></div>
+
+  <script src="../assets/js/core/theme.js"></script>
+  <script src="../assets/js/core/api.js"></script>
+  <script src="../assets/js/core/toast.js"></script>
+  <script src="../assets/js/core/auth.js"></script>
+  <script src="../assets/js/utils/classify.js"></script>
+  <script src="../assets/js/modules/fuel.js"></script>
+</body>
+
+</html>

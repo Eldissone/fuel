@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fuel Analytics PRO — Login</title>
+<meta name="description" content="Sistema de Auditoria de Combustível — Angola">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Karla:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<style>
+  body { display:flex; align-items:center; justify-content:center; min-height:100vh; overflow:auto; background:var(--bg-page); }
+  .login-wrap { width:100%; max-width:420px; padding:24px; }
+  .login-box { background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); padding:40px; box-shadow:var(--shadow-lg); }
+  .login-logo { width:64px; height:64px; border-radius:16px; background:linear-gradient(135deg,#ea580c,#f97316); display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto 20px; }
+  .login-title { text-align:center; margin-bottom:32px; }
+  .login-title h1 { font-size:24px; font-weight:800; color:var(--accent); margin-bottom:4px; }
+  .login-title p  { font-size:13px; color:var(--text-muted); }
+  .login-field { margin-bottom:20px; }
+  .login-error { color:var(--danger); font-size:12px; margin-top:6px; min-height:16px; }
+  .login-footer { margin-top:24px; text-align:center; font-size:11px; color:var(--text-muted); }
+  .login-attempts { color:var(--warning); font-size:12px; margin-top:8px; min-height:16px; text-align:center; }
+</style>
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-box">
+    <div class="login-logo"><i class="fas fa-gas-pump" style="color:white"></i></div>
+    <div class="login-title">
+      <h1>Fuel Analytics PRO</h1>
+      <p>Sistema de Auditoria de Combustível • Angola</p>
+    </div>
+    <div class="login-field">
+      <label><i class="fas fa-user"></i> Nome do Utilizador</label>
+      <input type="text" id="login-username" placeholder="ex: admin1" autocomplete="username">
+    </div>
+    <div class="login-field">
+      <label><i class="fas fa-lock"></i> Senha</label>
+      <input type="password" id="login-password" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter') fazerLogin()">
+      <div class="login-error" id="login-erro"></div>
+    </div>
+    <button class="btn btn-primary" id="btn-login" onclick="fazerLogin()" style="width:100%;height:48px;font-size:15px;">
+      <i class="fas fa-sign-in-alt"></i> Entrar no Sistema
+    </button>
+    <div class="login-attempts" id="login-tentativas"></div>
+    <div class="login-footer">
+      Último acesso: <span id="ultimo-acesso">Nenhum</span>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="assets/js/core/theme.js"></script>
+<script src="assets/js/core/api.js"></script>
+<script src="assets/js/core/toast.js"></script>
+<script>
+  // Se já está logado, redirecionar para dashboard
+  if (localStorage.getItem('fuel_token')) {
+    window.location.href = 'pages/dashboard.html';
+  }
+
+  // Mostrar último acesso
+  const lastAccess = localStorage.getItem('fuel_last_access');
+  if (lastAccess) document.getElementById('ultimo-acesso').textContent = lastAccess;
+
+  async function fazerLogin() {
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
+    const errEl    = document.getElementById('login-erro');
+    const tentEl   = document.getElementById('login-tentativas');
+    const btn      = document.getElementById('btn-login');
+
+    errEl.textContent  = '';
+    tentEl.textContent = '';
+
+    if (!username || !password) {
+      errEl.textContent = 'Preencha todos os campos.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> A entrar...';
+
+    try {
+      const data = await api.post('/auth/login', { username, password });
+      localStorage.setItem('fuel_token', data.token);
+      localStorage.setItem('fuel_user', JSON.stringify(data.user));
+      localStorage.setItem('fuel_last_access', new Date().toLocaleString('pt-PT'));
+      window.location.href = 'pages/dashboard.html';
+    } catch (err) {
+      errEl.textContent = err.message || 'Credenciais inválidas.';
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Entrar no Sistema';
+      document.getElementById('login-password').value = '';
+    }
+  }
+</script>
+</body>
+</html>

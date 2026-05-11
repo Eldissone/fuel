@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Vehicle {
+  id          String       @id @default(cuid())
+  plate       String       @unique
+  brand       String
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  fuelRecords FuelRecord[]
+
+  @@map("vehicles")
+}
+
+model Driver {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  active      Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  fuelRecords FuelRecord[]
+
+  @@map("drivers")
+}
+
+model FuelRecord {
+  id               String     @id @default(cuid())
+  date             DateTime
+  time             String?
+  vehicleId        String
+  vehicle          Vehicle    @relation(fields: [vehicleId], references: [id])
+  driverId         String
+  driver           Driver     @relation(fields: [driverId], references: [id])
+  destination      String?
+  km               Float
+  liters           Float
+  valueAoa         Float
+  distanceTraveled Float?
+  consumption      Float?
+  status           String     @default("PRIMEIRO")
+  isFirstRecord    Boolean    @default(false)
+  prejudice        Float?     @default(0)
+  isJustified      Boolean    @default(false)
+  justification    String?
+  justifiedBy      String?
+  justifiedAt      DateTime?
+  isEdited         Boolean    @default(false)
+  editReason       String?
+  editedBy         String?
+  editedAt         DateTime?
+  deletedAt        DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  createdBy        String?
+  auditLogs        AuditLog[]
+
+  @@map("fuel_records")
+}
+
+model User {
+  id            String      @id @default(cuid())
+  username      String      @unique
+  name          String
+  passwordHash  String
+  role          String      @default("admin")
+  active        Boolean     @default(true)
+  isShared      Boolean     @default(false)
+  lastLogin     DateTime?
+  lockedUntil   DateTime?
+  loginAttempts Int         @default(0)
+  expiresAt     DateTime?
+  createdAt     DateTime    @default(now())
+  accessLogs    AccessLog[]
+  auditLogs     AuditLog[]
+
+  @@map("users")
+}
+
+model BrandTarget {
+  id         String   @id @default(cuid())
+  brand      String   @unique
+  meta       Float
+  limOK      Float
+  limCritico Float
+  limRoubo   Float
+  updatedAt  DateTime @updatedAt
+
+  @@map("brand_targets")
+}
+
+model SpecialRoute {
+  id      String  @id @default(cuid())
+  keyword String  @unique
+  factor  Float   @default(1.30)
+  active  Boolean @default(true)
+
+  @@map("special_routes")
+}
+
+model SystemConfig {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+
+  @@map("system_config")
+}
+
+model AccessLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  profile   String
+  userName  String
+  ip        String?
+  action    String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@map("access_logs")
+}
+
+model AuditLog {
+  id           String      @id @default(cuid())
+  userId       String?
+  user         User?       @relation(fields: [userId], references: [id])
+  fuelRecordId String?
+  fuelRecord   FuelRecord? @relation(fields: [fuelRecordId], references: [id])
+  type         String
+  description  String
+  payload      Json?
+  createdAt    DateTime    @default(now())
+
+  @@map("audit_logs")
+}
